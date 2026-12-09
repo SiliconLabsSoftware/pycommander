@@ -283,18 +283,43 @@ class TestMfg917(unittest.TestCase):
       pinset=1,
       mbr="m.br",
       keys="k.dat",
-      data="d.bin",
+      mbrdata="mbr.dat",
+      efuse="efuse.bin",
+      efusedata="efuse.dat",
       profile="p1",
       listprofiles=True,
+      prompt=False,
     )
     self.assertEqual(len(commander._runner.logged_commands), 1)
     expected = [
       "mock", "mfg917", "provision",
     ] + _serial_all() + [
-      "--mbr", "m.br", "--keys", "k.dat", "--data", "d.bin", "--profile", "p1", "--listprofiles",
+      "--mbr", "m.br", "--mbrdata", "mbr.dat", "--efuse", "efuse.bin", "--efusedata", "efuse.dat",
+      "--keys", "k.dat", "--profile", "p1", "--listprofiles", "--noprompt",
       "--json",
     ]
     self.assertEqual(commander._runner.logged_commands[0], expected)
+
+  def test_mfg917_provision_command_data_alias(self):
+    commander = MockCommander(serial_number="123456789")
+    commander.mfg917.provision(data="d.bin")
+    self.assertEqual(len(commander._runner.logged_commands), 1)
+    expected = [
+      "mock", "mfg917", "provision",
+      "--serialno", "123456789", "--mbrdata", "d.bin",
+      "--json",
+    ]
+    self.assertEqual(commander._runner.logged_commands[0], expected)
+
+    # mbrdata takes precedence over the deprecated data argument.
+    commander.mfg917.provision(data="d.bin", mbrdata="mbr.dat")
+    self.assertEqual(len(commander._runner.logged_commands), 2)
+    expected = [
+      "mock", "mfg917", "provision",
+      "--serialno", "123456789", "--mbrdata", "mbr.dat",
+      "--json",
+    ]
+    self.assertEqual(commander._runner.logged_commands[1], expected)
 
   def test_mfg917_provisionotpkeys_command(self):
     commander = MockCommander(serial_number="123456789")

@@ -440,6 +440,10 @@ class Mfg917Command(BaseCommand):
                 data: str | None = None,
                 profile: str | None = None,
                 listprofiles: bool = False,
+                mbrdata: str | None = None,
+                efuse: str | None = None,
+                efusedata: str | None = None,
+                prompt: bool = True,
                 **kwargs: Any) -> dict:
     """Provision device (MBR, keys, data, profile).
 
@@ -453,10 +457,13 @@ class Mfg917Command(BaseCommand):
       pinset (int): Pin set.
       mbr (str): MBR file path.
       keys (str): Keys file path.
-      data (str): Data file path.
+      data (str): MBR data file path (deprecated; use mbrdata instead).
       profile (str): Profile name.
       listprofiles (bool): List available profiles.
-
+      mbrdata (str): MBR data file path.
+      efuse (str): EFUSE file path.
+      efusedata (str): EFUSE data file path.
+      prompt (bool): Show confirmation prompt.
     Returns:
       Command output as parsed JSON (dict).
     """
@@ -464,14 +471,22 @@ class Mfg917Command(BaseCommand):
     args += self._get_mfg917_serial_args(serialport, baudrate, serialinterface, closeinterface, host, skipinit, pinset)
     if mbr:
       args += ["--mbr", mbr]
+    if mbrdata:
+      args += ["--mbrdata", mbrdata]
+    elif data:
+      args += ["--mbrdata", data]
+    if efuse:
+      args += ["--efuse", efuse]
+    if efusedata:
+      args += ["--efusedata", efusedata]
     if keys:
       args += ["--keys", keys]
-    if data:
-      args += ["--data", data]
     if profile:
       args += ["--profile", profile]
     if listprofiles:
       args += ["--listprofiles"]
+    if not prompt:
+      args += ["--noprompt"]
     return self._run("mfg917", "provision", *args).output
 
   def provisionotpkeys(self,
