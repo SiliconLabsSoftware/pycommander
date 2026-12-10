@@ -123,6 +123,25 @@ print(result.stdout)
 print(result.stderr)
 ```
 
+#### Passing additional CLI options
+
+Most `Commander` command methods and `Commander.runCommand()` accept extra keyword arguments (`**kwargs`). This lets you pass options supported by the underlying Commander executable even if they are not named in the Python method's signature:
+
+```python
+commander.device.info(target_device="EFR32MG24", log="command.log")
+```
+
+For these additional options, use the CLI option name without the leading `--`. Names are kept exactly as supplied: underscores are not converted to hyphens. For a hyphenated name, use dictionary unpacking, e.g. `**{"some-option": "value"}`.
+
+- A boolean `True` adds a bare flag: `verbose=True` becomes `--verbose`. A boolean `False` or `None` omits the option entirely.
+- An integer or float adds an option and its stringified value: `count=4` becomes `--count 4`, `count=0` becomes `--count 0`, and `threshold=1.5` becomes `--threshold 1.5`. Integers are converted to decimal; use a string such as `"0x10"` if the CLI expects hexadecimal notation, or e.g. `"001000"` if leading zeros are significant.
+- A string is used as the option value: `log="command.log"` becomes `--log command.log`. A string such as `"false"` or `"0"` is a value, not a boolean flag. Values containing spaces remain a single argument; do not add shell quotes inside the string.
+- Other values are converted with `str()`. Lists are stringified rather than expanded into repeated options; the string `"None"` is still passed as a literal value, unlike `None`. Empty or whitespace-only string values are removed by argument sanitization, leaving the flag without a value.
+
+These rules apply to extra keywords, not explicitly declared method parameters. For example, `flash.flash(reset=False)` still adds `--noreset`. The existing shared keywords also retain their special handling: `serial_number` → `--serialno`, `ip_address` → `--ip`, `serial_port` → `--identifybyserialport`, `target_device` → `--device`, and `debug_speed` / `debug_tif` / `debug_irpre` / `debug_drpre` → `--speed` / `--tif` / `--irpre` / `--drpre`. These shared values and `devicexml` are omitted when falsy; `force` adds `--force` when truthy.
+
+Extra options apply only to that call, not to the constructor or future calls. Commander must support the option for the command being run; unknown keywords are now forwarded instead of silently ignored. For repeated options or argument forms that cannot be represented by keywords, pass raw arguments to `runCommand()`.
+
 #### The `Adapter` and `Target` classes
 
 pycommander exposes several convenience methods for common tasks related to the adapter and the target device. These methods return different data types depending on the command. The types are available in the `pycommander_core.types` module, and the tasks include:
