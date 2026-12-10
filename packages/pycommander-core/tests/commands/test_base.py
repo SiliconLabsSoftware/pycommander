@@ -92,6 +92,14 @@ class TestBase(unittest.TestCase):
     self.assertEqual(base_command._get_kwargs(devicexml="/Applications/Commander.app/Contents/Resources/jlink/"), ["--devicexml", "/Applications/Commander.app/Contents/Resources/jlink/"])
     self.assertEqual(base_command._get_kwargs(devicexml=None), [])
     self.assertEqual(base_command._get_kwargs(devicexml=""), [])
+    self.assertEqual(base_command._get_kwargs(jlinklog="jlink.log"), ["--jlinklog", "jlink.log"])
+    self.assertEqual(base_command._get_kwargs(jlinklog=None), ["--jlinklog", "None"])
+    self.assertEqual(base_command._get_kwargs(jlinklog=""), ["--jlinklog", ""])
+    self.assertEqual(base_command._get_kwargs(board_id="brd4180a"), ["--board_id", "brd4180a"])
+    self.assertEqual(base_command._get_kwargs(count=4), ["--count", "4"])
+    self.assertEqual(base_command._get_kwargs(count=0), ["--count", "0"])
+    self.assertEqual(base_command._get_kwargs(dryrun=True), ["--dryrun"])
+    self.assertEqual(base_command._get_kwargs(dryrun=False), [])
     self.assertEqual(base_command._get_kwargs(
       target_device="Cortex-M4",
       force=True,
@@ -103,6 +111,10 @@ class TestBase(unittest.TestCase):
       ip_address="192.168.1.100",
       serial_port="/dev/tty.usbmodem141101",
       devicexml="/Applications/Commander.app/Contents/Resources/jlink/",
+      jlinklog="jlink.log",
+      board_id="brd4180a",
+      count=0,
+      dryrun=True,
     ), [
       "--serialno", "123456789",
       "--ip", "192.168.1.100",
@@ -114,6 +126,10 @@ class TestBase(unittest.TestCase):
       "--device", "Cortex-M4",
       "--force",
       "--devicexml", "/Applications/Commander.app/Contents/Resources/jlink/",
+      "--jlinklog", "jlink.log",
+      "--board_id", "brd4180a",
+      "--count", "0",
+      "--dryrun",
     ])
 
   def test_base_get_address_string(self):

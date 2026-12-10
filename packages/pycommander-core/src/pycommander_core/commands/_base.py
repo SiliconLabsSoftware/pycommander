@@ -78,32 +78,43 @@ class BaseCommand:
     args = []
 
     # Temporary connection options
-    if kwargs.get("serial_number"):
-      args += ["--serialno", kwargs["serial_number"]]
-    if kwargs.get("ip_address"):
-      args += ["--ip", kwargs["ip_address"]]
-    if kwargs.get("serial_port"):
-      args += ["--identifybyserialport", kwargs["serial_port"]]
+    if serial_number := kwargs.pop("serial_number", None):
+      args += ["--serialno", serial_number]
+    if ip_address := kwargs.pop("ip_address", None):
+      args += ["--ip", ip_address]
+    if serial_port := kwargs.pop("serial_port", None):
+      args += ["--identifybyserialport", serial_port]
 
     # Temporary debug options
-    if kwargs.get("debug_speed"):
-      args += ["--speed", str(kwargs["debug_speed"])]
-    if kwargs.get("debug_tif"):
-      args += ["--tif", kwargs["debug_tif"]]
-    if kwargs.get("debug_irpre"):
-      args += ["--irpre", str(kwargs["debug_irpre"])]
-    if kwargs.get("debug_drpre"):
-      args += ["--drpre", str(kwargs["debug_drpre"])]
+    if debug_speed := kwargs.pop("debug_speed", None):
+      args += ["--speed", str(debug_speed)]
+    if debug_tif := kwargs.pop("debug_tif", None):
+      args += ["--tif", debug_tif]
+    if debug_irpre := kwargs.pop("debug_irpre", None):
+      args += ["--irpre", str(debug_irpre)]
+    if debug_drpre := kwargs.pop("debug_drpre", None):
+      args += ["--drpre", str(debug_drpre)]
 
     # Other temporary options
-    if kwargs.get("target_device"):
-      args += ["--device", kwargs["target_device"]]
+    if target_device := kwargs.pop("target_device", None):
+      args += ["--device", target_device]
 
-    if kwargs.get("force", False):
+    if kwargs.pop("force", False):
       args += ["--force"]
 
-    if kwargs.get("devicexml"):
-      args += ["--devicexml", kwargs["devicexml"]]
+    if devicexml := kwargs.pop("devicexml", None):
+      args += ["--devicexml", devicexml]
+
+    # If there are any remaining kwargs, forward them directly
+    for key, value in kwargs.items():
+      option = f"--{key}"
+      if isinstance(value, bool): # option=True -> --option
+        if value:
+          args += [option]
+        else:
+          continue
+      else:
+        args += [option, str(value)]
 
     return args
 

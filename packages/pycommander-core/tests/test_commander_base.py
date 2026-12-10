@@ -41,6 +41,14 @@ class TestCommanderBase(unittest.TestCase):
     self.assertEqual(commander._get_kwargs(devicexml="/Applications/Commander.app/Contents/Resources/jlink/"), ["--devicexml", "/Applications/Commander.app/Contents/Resources/jlink/"])
     self.assertEqual(commander._get_kwargs(devicexml=None), [])
     self.assertEqual(commander._get_kwargs(devicexml=""), [])
+    self.assertEqual(commander._get_kwargs(jlinklog="jlink.log"), ["--jlinklog", "jlink.log"])
+    self.assertEqual(commander._get_kwargs(jlinklog=None), ["--jlinklog", "None"])
+    self.assertEqual(commander._get_kwargs(jlinklog=""), ["--jlinklog", ""])
+    self.assertEqual(commander._get_kwargs(board_id="brd4180a"), ["--board_id", "brd4180a"])
+    self.assertEqual(commander._get_kwargs(count=4), ["--count", "4"])
+    self.assertEqual(commander._get_kwargs(count=0), ["--count", "0"])
+    self.assertEqual(commander._get_kwargs(dryrun=True), ["--dryrun"])
+    self.assertEqual(commander._get_kwargs(dryrun=False), [])
 
     self.assertEqual(commander._get_kwargs(
       serial_number="123456789",
@@ -53,6 +61,10 @@ class TestCommanderBase(unittest.TestCase):
       target_device="123456789",
       force=True,
       devicexml="/Applications/Commander.app/Contents/Resources/jlink/",
+      jlinklog="jlink.log",
+      board_id="brd4180a",
+      count=0,
+      dryrun=True,
     ), [
       "--serialno", "123456789",
       "--ip", "192.168.1.100",
@@ -62,7 +74,11 @@ class TestCommanderBase(unittest.TestCase):
       "--irpre", "1000000",
       "--drpre", "1000000",
       "--device", "123456789",
-      "--force", "--devicexml", "/Applications/Commander.app/Contents/Resources/jlink/",])
+      "--force", "--devicexml", "/Applications/Commander.app/Contents/Resources/jlink/",
+      "--jlinklog", "jlink.log",
+      "--board_id", "brd4180a",
+      "--count", "0",
+      "--dryrun",])
 
   def test_commander_base_executable_path_and_cli_true(self):
     command = shutil.which("echo")
