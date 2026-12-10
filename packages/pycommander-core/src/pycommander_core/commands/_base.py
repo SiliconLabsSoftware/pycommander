@@ -18,7 +18,7 @@ from typing import Any
 
 from pycommander_core.commander_base import CommanderBase
 from pycommander_core.runner import Runner, RunnerResult
-from pycommander_core._utils import sanitize_args
+from pycommander_core._utils import kwargs_to_args, sanitize_args
 
 CommandResult = namedtuple("CommandResult", ["returncode", "output"])
 
@@ -75,48 +75,7 @@ class BaseCommand:
 
   # Keyword arguments are used to pass temporary options to the command
   def _get_kwargs(self, **kwargs: Any) -> list[str]:
-    args = []
-
-    # Temporary connection options
-    if serial_number := kwargs.pop("serial_number", None):
-      args += ["--serialno", serial_number]
-    if ip_address := kwargs.pop("ip_address", None):
-      args += ["--ip", ip_address]
-    if serial_port := kwargs.pop("serial_port", None):
-      args += ["--identifybyserialport", serial_port]
-
-    # Temporary debug options
-    if debug_speed := kwargs.pop("debug_speed", None):
-      args += ["--speed", str(debug_speed)]
-    if debug_tif := kwargs.pop("debug_tif", None):
-      args += ["--tif", debug_tif]
-    if debug_irpre := kwargs.pop("debug_irpre", None):
-      args += ["--irpre", str(debug_irpre)]
-    if debug_drpre := kwargs.pop("debug_drpre", None):
-      args += ["--drpre", str(debug_drpre)]
-
-    # Other temporary options
-    if target_device := kwargs.pop("target_device", None):
-      args += ["--device", target_device]
-
-    if kwargs.pop("force", False):
-      args += ["--force"]
-
-    if devicexml := kwargs.pop("devicexml", None):
-      args += ["--devicexml", devicexml]
-
-    # If there are any remaining kwargs, forward them directly
-    for key, value in kwargs.items():
-      option = f"--{key}"
-      if isinstance(value, bool): # option=True -> --option
-        if value:
-          args += [option]
-        else:
-          continue
-      else:
-        args += [option, str(value)]
-
-    return args
+    return kwargs_to_args(**kwargs)
 
   # Helper methods for common arguments
   def _get_address_string(self, address: int) -> str:
