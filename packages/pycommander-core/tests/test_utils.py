@@ -13,9 +13,26 @@ sections of the MSLA applicable to Source Code.
 
 import unittest
 
-from pycommander_core._utils import sanitize_args
+from pycommander_core._utils import kwargs_to_args, sanitize_args
 
 class TestUtils(unittest.TestCase):
+  def test_kwargs_to_args_option_values(self):
+    cases = [
+      (None, []),
+      (False, []),
+      (True, ["--option"]),
+      (0, ["--option", "0"]),
+      (0.0, ["--option", "0.0"]),
+      (4, ["--option", "4"]),
+      (1.5, ["--option", "1.5"]),
+      ("None", ["--option", "None"]),
+      ("False", ["--option", "False"]),
+      ("", ["--option", ""]),
+    ]
+    for value, expected in cases:
+      with self.subTest(value=value):
+        self.assertEqual(kwargs_to_args(option=value), expected)
+
   def test_sanitize_args(self):
     self.assertEqual(sanitize_args(["command", "arg1", "arg2"]), ["command", "arg1", "arg2"])
     self.assertEqual(sanitize_args(["command", "arg 1", "arg 2"]), ["command", "arg 1", "arg 2"])

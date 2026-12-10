@@ -17,7 +17,7 @@ def kwargs_to_args(**kwargs: Any) -> list[str]:
   """Turn keyword options into Commander CLI arguments.
 
   Recognized names are translated to their CLI flags. A remaining boolean
-  True becomes a bare flag, False is omitted, and every other value is
+  True becomes a bare flag, False and None are omitted, and every other value is
   forwarded as `--key value`. Zero is kept as "0".
   """
   args = []
@@ -52,6 +52,8 @@ def kwargs_to_args(**kwargs: Any) -> list[str]:
 
   # If there are any remaining kwargs, forward them directly
   for key, value in kwargs.items():
+    if value is None:
+      continue
     option = f"--{key}"
     if isinstance(value, bool): # option=True -> --option
       if value:

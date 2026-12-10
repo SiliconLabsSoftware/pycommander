@@ -42,7 +42,7 @@ class TestCommanderBase(unittest.TestCase):
     self.assertEqual(commander._get_kwargs(devicexml=None), [])
     self.assertEqual(commander._get_kwargs(devicexml=""), [])
     self.assertEqual(commander._get_kwargs(jlinklog="jlink.log"), ["--jlinklog", "jlink.log"])
-    self.assertEqual(commander._get_kwargs(jlinklog=None), ["--jlinklog", "None"])
+    self.assertEqual(commander._get_kwargs(jlinklog=None), [])
     self.assertEqual(commander._get_kwargs(jlinklog=""), ["--jlinklog", ""])
     self.assertEqual(commander._get_kwargs(board_id="brd4180a"), ["--board_id", "brd4180a"])
     self.assertEqual(commander._get_kwargs(count=4), ["--count", "4"])
@@ -234,6 +234,13 @@ class TestCommanderBase(unittest.TestCase):
     commander = MockCommander()
     self.assertEqual(commander.runCommand("command", "arg1", "arg2"), {"result": {}})
     self.assertEqual(commander._runner.logged_commands, [["mock", "command", "arg1", "arg2", "--json"]])
+
+  def test_commander_base_runCommand_omits_none_kwargs(self):
+    commander = MockCommander()
+    commander.runCommand("command", jlinklog=None, dryrun=False, count=0, verbose=True, description="None")
+    self.assertEqual(commander._runner.logged_commands, [[
+      "mock", "command", "--count", "0", "--verbose", "--description", "None", "--json",
+    ]])
 
   def test_commander_base_runCommand_empty_args(self):
     commander = MockCommander()
